@@ -4,6 +4,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import healthRouter from "./routes/health.js";
+import authRouter from "./routes/auth.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 
 export function createApp() {
@@ -19,9 +20,14 @@ export function createApp() {
     })
   );
 
-  app.use(express.json());
+  // ✅ JSON parser MUST be before routes
+  app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ extended: true }));
+
+
 
   app.use("/api/health", healthRouter);
+  app.use("/api/auth", authRouter);
 
   app.use(notFound);
   app.use(errorHandler);
